@@ -10,8 +10,7 @@ export const Vignette: React.FC = () => {
       style={{
         pointerEvents: "none",
         background:
-          "radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,0.18) 100%)",
-        pointerEvents: "none",
+          "radial-gradient(ellipse at center, transparent 54%, rgba(0,0,0,0.16) 100%)",
       }}
     />
   );

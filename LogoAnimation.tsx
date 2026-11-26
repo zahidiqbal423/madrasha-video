@@ -1,61 +1,58 @@
 import React from "react";
-import { useCurrentFrame, interpolate, spring, Img, staticFile, AbsoluteFill } from "remotion";
+import {
+  useCurrentFrame,
+  useVideoConfig,
+  interpolate,
+  spring,
+  Img,
+  staticFile,
+} from "remotion";
 import { theme } from "../theme";
 
 /**
- * Logo animation — never static. Scales in with bouncy spring + rotates slightly,
- * glows with brand color, keeps breathing forever. Phone number sits right below it.
+ * Persistent brand logo mark. Bouncy entrance, then breathes + floats forever.
+ * Brand-green glow pulses gently. Never static.
  */
-interface LogoAnimationProps {
-  logoSrc: string;
-  phone: string;
-  showPhone?: boolean;
-}
-
-export const LogoAnimation: React.FC<LogoAnimationProps> = ({
-  logoSrc,
-  phone,
-  showPhone = true,
-}) => {
+export const LogoMark: React.FC<{ size?: number }> = ({ size = 300 }) => {
   const frame = useCurrentFrame();
-  const { fps } = { fps: 30 };
+  const { fps } = useVideoConfig();
 
-  // Bouncy entrance scale + slight rotation
-  const scale = spring({ frame: frame - 10, fps, config: theme.spring.bouncy });
-  const rotate = interpolate(scale, [0, 1], [-8, 0], {
+  const p = spring({ frame: frame - 6, fps, config: theme.spring.bouncy });
+  const opacity = interpolate(p, [0, 1], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const opacity = interpolate(scale, [0, 1], [0, 1], {
+  const scaleIn = interpolate(p, [0, 1], [0.7, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const rotIn = interpolate(p, [0, 1], [-6, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
-  // Idle breathing + slow float (never static)
-  const breathe = 1 + Math.sin(frame / 26) * 0.018;
-  const float = Math.sin(frame / 32) * 3;
-
-  // Glow pulsing gently
-  const glowAlpha = 0.35 + Math.sin(frame / 40) * 0.15;
+  const breathe = 1 + Math.sin(frame / 24) * 0.016;
+  const float = Math.sin(frame / 30) * 3;
+  const glowA = 0.30 + Math.sin(frame / 38) * 0.14;
+  const glowHex = Math.round(glowA * 255)
+    .toString(16)
+    .padStart(2, "0");
 
   return (
     <div
       style={{
-        position: "absolute",
-        top: "50%",
-        left: "50%",
-        transform: `translate(-50%, -50%) scale(${scale * breathe}) rotate(${rotate}deg) translateY(${float}px)`,
         opacity,
-        pointerEvents: "none",
+        transform: `scale(${scaleIn * breathe}) rotate(${rotIn}deg) translateY(${float}px)`,
+        lineHeight: 0,
       }}
     >
       <Img
-        src={staticFile(logoSrc)}
+        src={staticFile("logo.jpg")}
         style={{
-          width: 620,
-          height: 620,
+          width: size,
+          height: size,
           objectFit: "contain",
-          filter: `drop-shadow(0 0 30px ${theme.colors.primary}${Math.round(glowAlpha * 255).toString(16).padStart(2, "0")})`,
+          filter: `drop-shadow(0 6px 26px ${theme.colors.primary}${glowHex})`,
         }}
       />
     </div>
@@ -63,100 +60,89 @@ export const LogoAnimation: React.FC<LogoAnimationProps> = ({
 };
 
 /**
- * Contact card shown at the very end — name, address, phone.
- * Glows, breathes, never static. Slides up smoothly.
+ * Final contact card. Slides up smoothly, glows, keeps breathing.
  */
-export const ContactCard: React.FC<{
-  lines: string[];
-  phone: string;
-  delay?: number;
-}> = ({ lines, phone, delay = 0 }) => {
+export const ContactCard: React.FC<{ delay?: number }> = ({ delay = 0 }) => {
   const frame = useCurrentFrame();
-  const { fps } = { fps: 30 };
+  const { fps } = useVideoConfig();
 
-  // Smooth slide-up entrance
   const p = spring({ frame: frame - delay, fps, config: theme.spring.smooth });
   const opacity = interpolate(p, [0, 1], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const shiftY = interpolate(p, [0, 1], [60, 0], {
+  const shiftY = interpolate(p, [0, 1], [70, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const scaleIn = interpolate(p, [0, 1], [0.94, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
-  // Breathing after entrance
-  const breathe = 1 + Math.sin(frame / 24) * 0.015;
-  const float = Math.sin(frame / 30) * 2;
+  const breathe = 1 + Math.sin(frame / 22) * 0.012;
+  const float = Math.sin(frame / 28) * 2;
+
+  const rows: { label: string; value: string; big?: boolean }[] = [
+    { label: "", value: "বৈশাখী বাজার তাহ্ফিজুল কুরআন মাদ্রাসা" },
+    { label: "ঠিকানা", value: "বৈশাখী বাজার, নালিতাবাড়ী, শেরপুর" },
+    { label: "ফোন", value: "০১৩২৯-৯৮১৬৩১", big: true },
+  ];
 
   return (
     <div
       style={{
-        position: "absolute",
-        bottom: 120,
-        left: "50%",
-        transform: `translateX(-50%) scale(${breathe}) translateY(${float}px) translateY(${shiftY}px)`,
         opacity,
-        pointerEvents: "none",
+        transform: `translateY(${shiftY}px) scale(${scaleIn * breathe}) translateY(${float}px)`,
+        background: "rgba(255,255,255,0.94)",
+        borderRadius: 28,
+        border: `2px solid ${theme.colors.primary}66`,
+        boxShadow: `0 0 46px ${theme.colors.primary}55, 0 18px 50px rgba(0,0,0,0.16)`,
+        padding: "38px 52px",
+        minWidth: 720,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: 14,
+        fontFamily: theme.fonts.display,
       }}
     >
-      {/* Brand-colored pill behind for structure */}
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background: theme.colors.primary,
-          opacity: 0.10,
-          borderRadius: 24,
-          filter: "blur(24px)",
-          pointerEvents: "none",
-        }}
-      />
-      <div
-        style={{
-          position: "relative",
-          background: "rgba(255,255,255,0.92)",
-          borderRadius: 24,
-          paddingX: 40,
-          paddingY: 32,
-          boxShadow: `0 0 40px ${theme.colors.primary}44`,
-          border: `1px solid ${theme.colors.primary}55`,
-          textAlign: "center",
-          minWidth: 700,
-        }}
-      >
-        {lines.map((line, i) => (
-          <div
-            key={i}
-            style={{
-              fontFamily: theme.fonts.display,
-              fontWeight: "800",
-              fontSize: 34,
-              lineHeight: 1.35,
-              color: theme.colors.text,
-              marginBottom: i === lines.length - 1 ? 0 : 10,
-              textShadow: `0 0 14px ${theme.colors.primary}77`,
-            }}
-          >
-            {line}
-          </div>
-        ))}
-        {/* Phone number — biggest, brightest, hero color + glow */}
+      {rows.map((r, i) => (
         <div
+          key={i}
           style={{
-            fontFamily: theme.fonts.display,
-            fontWeight: "900",
-            fontSize: 52,
-            lineHeight: 1.2,
-            color: theme.colors.primary,
-            marginTop: 14,
-            textShadow: `0 0 24px ${theme.colors.primary}cc, 0 0 48px ${theme.colors.primary}66`,
-            filter: `drop-shadow(0 0 12px ${theme.colors.primary}88)`,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 4,
           }}
         >
-          {phone}
+          {r.label ? (
+            <span
+              style={{
+                fontSize: 24,
+                fontWeight: 400,
+                color: theme.colors.textDim,
+              }}
+            >
+              {r.label}
+            </span>
+          ) : null}
+          <span
+            style={{
+              fontSize: r.big ? 62 : 34,
+              fontWeight: r.big ? 900 : 800,
+              color: r.big ? theme.colors.primary : theme.colors.text,
+              letterSpacing: r.big ? "0.02em" : "-0.01em",
+              textShadow: r.big
+                ? `0 0 26px ${theme.colors.primary}bb, 0 0 52px ${theme.colors.primary}55`
+                : undefined,
+            }}
+          >
+            {r.value}
+          </span>
         </div>
-      </div>
+      ))}
     </div>
   );
 };

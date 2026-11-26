@@ -5,18 +5,15 @@
   "description": "Boishakhi Bazar Tahfizul Quran Madrasa motion graphics video (1:1 square)",
   "scripts": {
     "start": "remotion studio",
-    "build": "remotion render src/index.ts Madrasa out/video.mp4 --codec h264 --crf 16",
-    "still": "remotion still src/index.ts Madrasa out/check.png --frame 0 --overwrite"
+    "build": "remotion render src/index.ts Madrasa out/video.mp4 --codec h264 --crf 16"
   },
   "dependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
+    "@remotion/cli": "4.0.137",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
     "remotion": "4.0.137"
   },
   "devDependencies": {
-    "@remotion/cli": "4.0.137",
-    "@remotion/google-fonts": "4.0.137",
-    "@remotion/motion-blur": "4.0.137",
-    "typescript": "^5.0.0"
+    "typescript": "5.4.5"
   }
 }

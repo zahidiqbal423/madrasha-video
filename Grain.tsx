@@ -2,7 +2,7 @@ import React from "react";
 import { useCurrentFrame, AbsoluteFill } from "remotion";
 
 /**
- * Procedural film grain — zero asset files, always moving.
+ * Procedural film grain — no asset file. Always flickering.
  */
 export const Grain: React.FC = () => {
   const frame = useCurrentFrame();
@@ -14,9 +14,8 @@ export const Grain: React.FC = () => {
         backgroundImage: noise,
         backgroundSize: "220px",
         backgroundPosition: `${(frame * 7) % 220}px ${(frame * 13) % 220}px`,
-        opacity: 0.04,
+        opacity: 0.045,
         mixBlendMode: "overlay",
-        pointerEvents: "none",
       }}
     />
   );
